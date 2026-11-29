@@ -144,6 +144,7 @@ export default function Sidebar({
 
             {modal.type === "rename" && (
               <input
+                autoFocus
                 value={renameValue}
                 placeholder="New Name"
                 onChange={(e) => setRenameValue(e.target.value)}
