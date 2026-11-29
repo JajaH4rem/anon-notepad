@@ -46,8 +46,10 @@ export default function Toolbar({
                     userId: userId,
                   }),
                 });
-                const note = (await response.json()) as Note;
                 setIsOpen(false);
+                // don't pass an error object up as if it were a note
+                if (!response.ok) return;
+                const note = (await response.json()) as Note;
                 onNoteCreatedAction(note);
               })();
             }}
