@@ -70,11 +70,11 @@ export default function Sidebar({
       await onDelete(modal.noteId);
       onNoteDeletedAction(modal.noteId);
     }
-         if (modal.type === "rename") {
-           if (!renameValue) return;
-           await onRename(modal.noteId);
-           onNoteRenamedAction(modal.noteId, renameValue);
-         }
+    if (modal.type === "rename") {
+      if (!renameValue) return;
+      await onRename(modal.noteId);
+      onNoteRenamedAction(modal.noteId, renameValue);
+    }
     setOpenNoteId(null);
     setModal(null);
   }
@@ -161,7 +161,9 @@ export default function Sidebar({
                 value={renameValue}
                 placeholder="New Name"
                 onChange={(e) => setRenameValue(e.target.value)}
-                onKeyDown={(e) => { if (e.key === "Enter") onConfirm(); }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") onConfirm();
+                }}
                 className="w-full border border-border bg-background text-foreground text-sm px-2 py-1 mb-3 outline-none focus:border-muted"
               />
             )}
