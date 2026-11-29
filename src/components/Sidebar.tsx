@@ -41,13 +41,14 @@ export default function Sidebar({
     setOpenNoteId(null);
   }
 
-  async function onRename(id: string, content: string) {
+  // rename only changes the title. sending content here would overwrite
+  // whatever is being typed in the Editor with an older copy
+  async function onRename(id: string) {
     await fetch(`/api/notes/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         title: renameValue,
-        content: content,
       }),
     });
   }
@@ -156,13 +157,8 @@ export default function Sidebar({
                     onNoteDeletedAction(modal.noteId);
                   }
                   if (modal.type === "rename") {
-                    const noOverwriteContent = notes.find(
-                      (note) => note.id === modal.noteId
-                    );
-                    await onRename(
-                      modal.noteId,
-                      noOverwriteContent?.content ?? ""
-                    );
+                    if (!renameValue) return;
+                    await onRename(modal.noteId);
                     onNoteRenamedAction(modal.noteId, renameValue);
                     setOpenNoteId(null);
                   }
