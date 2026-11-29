@@ -38,6 +38,19 @@ export default function Editor({
     // object identity on every refetch, which would wipe what is being typed
   }, [selectedNote?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  {
+    /* a rename happens outside the Editor, so take the new title but leave
+       the content alone, it may be mid-edit */
+  }
+  useEffect(() => {
+    function syncTitle() {
+      if (!selectedNote) return;
+      setTitle(selectedNote.title);
+      setSavedTitle(selectedNote.title);
+    }
+    syncTitle();
+  }, [selectedNote?.title]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // true when what is on screen differs from what the server has
   const isUnsaved = title !== savedTitle || content !== savedContent;
 
