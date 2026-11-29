@@ -70,7 +70,9 @@ export default function Sidebar({
           <div
             key={note.id}
             className={`flex items-center justify-between relative px-2 py-1 group ${
-              note.id === selectedNoteId ? "bg-background" : "hover:bg-background"
+              note.id === selectedNoteId
+                ? "bg-background"
+                : "hover:bg-background"
             }`}
           >
             <div
@@ -99,6 +101,8 @@ export default function Sidebar({
                 <button
                   onClick={() => {
                     setOpenNoteId(null);
+                    // start from the current name, not the last renamed one
+                    setRenameValue(note.title);
                     setModal({ type: "rename", noteId: note.id });
                   }}
                   className="w-full text-left px-3 py-1.5 text-sm text-foreground hover:bg-background"

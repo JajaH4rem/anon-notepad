@@ -40,7 +40,10 @@ export default function NotesContainer() {
     const userId = localStorage.getItem("anonymousUserId");
     if (!userId) return;
     const response = await fetch(`/api/notes?userId=${userId}`);
+    if (!response.ok) return; // keep the old list instead of overwriting it
     const data = await response.json();
+    // the route returns an error object on failure, so make sure this is a list
+    if (!Array.isArray(data)) return;
     setNotes(data);
   }
 
@@ -66,7 +69,10 @@ export default function NotesContainer() {
       const userId = localStorage.getItem("anonymousUserId");
       if (!userId) return;
       const response = await fetch(`/api/notes?userId=${userId}`);
+      if (!response.ok) return;
       const data = await response.json();
+      // the route returns an error object on failure, so make sure this is a list
+      if (!Array.isArray(data)) return;
       setNotes(data);
     }
     loadNotes();
@@ -80,7 +86,10 @@ export default function NotesContainer() {
         {/* Sidebar -- takes left side of container */}
         <Sidebar
           notes={notes}
-          onSelectedAction={setSelectedNote}
+          onSelectedAction={(note: Note) => {
+            setSelectedNote(note);
+            openTab(note);
+          }}
           selectedNoteId={selectedNote?.id}
           onNoteDeletedAction={(deletedId: string) => {
             fetchNotes();
