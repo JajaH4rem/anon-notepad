@@ -16,7 +16,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Online Anonymous Notepad",
-  description: "Anonymous online notepad: A learning project built with Next.js, TypeScript, and PostgreSQL.",
+  description:
+    "Anonymous online notepad: A learning project built with Next.js, TypeScript, and PostgreSQL.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
