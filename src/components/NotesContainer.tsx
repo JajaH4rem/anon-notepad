@@ -96,6 +96,8 @@ export default function NotesContainer() {
             if (selectedNote?.id === deletedId) setSelectedNote(null);
           }}
           onNoteRenamedAction={(renamedId: string, newTitle: string) => {
+            // the Editor only re-syncs when the note id changes, so giving it a
+            // new object with the same id does not disturb what is being typed
             if (renamedId === selectedNote?.id) {
               setSelectedNote({ ...selectedNote, title: newTitle });
             }
