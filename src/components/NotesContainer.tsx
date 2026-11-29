@@ -80,7 +80,14 @@ export default function NotesContainer() {
 
   return (
     <div className="flex flex-col h-screen">
-      <TabBar openTabs={openTabs} />
+      <TabBar
+        openTabs={openTabs}
+        notes={notes}
+        selectedNoteId={selectedNote?.id}
+        onSelectedAction={(note: Note) => {
+          setSelectedNote(note);
+        }}
+      />
       {/* Container for Sidebar, Toolbar, and Editor. Takes space side-by-side */}
       <div className="flex flex-1 overflow-hidden">
         {/* Sidebar -- takes left side of container */}
@@ -93,6 +100,10 @@ export default function NotesContainer() {
           selectedNoteId={selectedNote?.id}
           onNoteDeletedAction={(deletedId: string) => {
             fetchNotes();
+            // drop the tab too, the note it points to is gone
+            setOpenTabs((previous) =>
+              previous.filter((tab) => tab.id !== deletedId)
+            );
             if (selectedNote?.id === deletedId) setSelectedNote(null);
           }}
           onNoteRenamedAction={(renamedId: string, newTitle: string) => {
@@ -112,6 +123,7 @@ export default function NotesContainer() {
             onNoteCreatedAction={(note: Note) => {
               fetchNotes();
               setSelectedNote(note);
+              openTab(note);
             }}
           />
 
