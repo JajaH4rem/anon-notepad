@@ -65,6 +65,21 @@ export default function Sidebar({
     });
   }
 
+  async function onConfirm() {
+    if (!modal) return;
+    if (modal.type === "delete") {
+      await onDelete(modal.noteId);
+      onNoteDeletedAction(modal.noteId);
+    }
+    if (modal.type === "rename") {
+      if (!renameValue) return;
+      await onRename(modal.noteId);
+      onNoteRenamedAction(modal.noteId, renameValue);
+      setOpenNoteId(null);
+    }
+    setModal(null);
+  }
+
   return (
     <div className="w-48 border-r border-border bg-surface flex flex-col">
       <div className="h-10 px-4 flex items-center gap-2 text-sm border-border">
@@ -147,6 +162,9 @@ export default function Sidebar({
                 value={renameValue}
                 placeholder="New Name"
                 onChange={(e) => setRenameValue(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") void onConfirm();
+                }}
                 className="w-full border border-border bg-background text-foreground text-sm px-2 py-1 mb-3 outline-none focus:border-muted"
               />
             )}
@@ -166,18 +184,8 @@ export default function Sidebar({
                 Cancel
               </button>
               <button
-                onClick={async () => {
-                  if (modal.type === "delete") {
-                    await onDelete(modal.noteId);
-                    onNoteDeletedAction(modal.noteId);
-                  }
-                  if (modal.type === "rename") {
-                    if (!renameValue) return;
-                    await onRename(modal.noteId);
-                    onNoteRenamedAction(modal.noteId, renameValue);
-                    setOpenNoteId(null);
-                  }
-                  setModal(null);
+                onClick={() => {
+                  void onConfirm();
                 }}
                 className="px-3 py-1 text-sm text-heading hover:text-foreground border border-border"
               >
