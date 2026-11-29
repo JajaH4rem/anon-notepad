@@ -17,7 +17,10 @@ export default function AnonymousUserProvider({
         const response = await fetch("/api/anonymous-users", {
           method: "POST",
         });
+        if (!response.ok) return;
         const data = await response.json();
+        // without this guard a failed response stores the string "undefined"
+        if (!data.id) return;
         localStorage.setItem("anonymousUserId", data.id);
       }
     }
