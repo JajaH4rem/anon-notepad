@@ -21,12 +21,12 @@ export async function PATCH(
   }
 
   // UPDATE notes
-  // SET title = 'title', content = 'content'
+  // SET title = 'title', content = 'content', updated_at = now()
   // WHERE id = 'id'
   // RETURNING *;
   const result = await db
     .update(notesTable)
-    .set({ title: title, content: content })
+    .set({ title: title, content: content, updatedAt: new Date() })
     .where(eq(notesTable.id, id))
     .returning();
 
