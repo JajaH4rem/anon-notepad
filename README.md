@@ -21,12 +21,26 @@ See [docs/architecture.md](docs/architecture.md) for
 - API calls
 - Database schema
 
-## Core Features
+## Current Features
 
 - Create, rename, and delete notes
-- Plain-text editing with undo and redo
-- Explicit save with unsaved change indicators
-- Multiple notes open in tabs
-- Import and export plain-text files
+- Plain-text editing, saved a second after you stop typing
+- Save status and a Save action, with Ctrl+S
+- Multiple notes open in tabs, with switching and closing
 - Anonymous access without registration
-- Notes isolated per browser session
+
+## Planned
+
+- Explicit save only, without the autosave
+- Import and export plain-text files
+- Undo and redo beyond what the browser already gives a textarea
+- Per visitor note isolation, see below
+
+## Notes and Limitations
+
+This is a learning project. It is not hardened and should not be used for anything you would mind losing or anyone else reading.
+
+- **Notes are not private yet.** A note is tied to an anonymous id kept in browser storage, and the API trusts that id as sent. Anyone who passes a different id can read, change, or delete that account's notes. Enforcing ownership on the server is the next piece of work.
+- **Do not store sensitive information.** See the point above.
+- **Clearing browser data loses access to your notes.** The notes stay in the database, but the id that points to them is gone.
+- There is no rate limiting on any endpoint.
