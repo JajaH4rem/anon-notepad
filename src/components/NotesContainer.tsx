@@ -55,6 +55,26 @@ export default function NotesContainer() {
     });
   }
 
+  // closing a tab only hides the note, it does not delete it
+  function closeTab(closedId: string) {
+    const closedIndex = openTabs.findIndex((tab) => tab.id === closedId);
+    const remaining = openTabs.filter((tab) => tab.id !== closedId);
+    setOpenTabs(remaining);
+
+    // only move the editor when the tab being closed is the open one
+    if (selectedNote?.id !== closedId) return;
+
+    if (remaining.length === 0) {
+      setSelectedNote(null);
+      return;
+    }
+
+    // take the tab on the left, or the first one when closing the leftmost
+    const neighbour = remaining[closedIndex - 1] ?? remaining[0];
+    const freshNote = notes.find((note) => note.id === neighbour.id);
+    setSelectedNote(freshNote ?? null);
+  }
+
   // save openTabs to localStorage whenever it changes
   useEffect(() => {
     if (!hasLoadedTabs) return; //no overwrite, initial load only
@@ -87,6 +107,7 @@ export default function NotesContainer() {
         onSelectedAction={(note: Note) => {
           setSelectedNote(note);
         }}
+        onTabClosedAction={closeTab}
       />
       {/* Container for Sidebar, Toolbar, and Editor. Takes space side-by-side */}
       <div className="flex flex-1 overflow-hidden">
