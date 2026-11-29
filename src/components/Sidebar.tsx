@@ -34,6 +34,18 @@ export default function Sidebar({
     getId();
   }, []);
 
+  useEffect(() => {
+    if (!modal) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setModal(null);
+        setOpenNoteId(null);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [modal]);
+
   async function onDelete(id: string) {
     await fetch(`/api/notes/${id}`, {
       method: "DELETE",
