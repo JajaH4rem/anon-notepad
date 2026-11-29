@@ -15,6 +15,9 @@ export default function NotesContainer() {
   const [openTabs, setOpenTabs] = useState<Note[]>([]);
   const [hasLoadedTabs, setHasLoadedTabs] = useState(false);
 
+  // shown in a strip under the toolbar when something goes wrong
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
   // load tabs from localStorage on page load or mount
   // use inner function to avoid react-hooks/set-state-in-effect ESLint warning
   useEffect(() => {
@@ -39,12 +42,26 @@ export default function NotesContainer() {
   async function fetchNotes() {
     const userId = localStorage.getItem("anonymousUserId");
     if (!userId) return;
-    const response = await fetch(`/api/notes?userId=${userId}`);
-    if (!response.ok) return; // keep the old list instead of overwriting it
-    const data = await response.json();
-    // the route returns an error object on failure, so make sure this is a list
-    if (!Array.isArray(data)) return;
-    setNotes(data);
+
+    try {
+      const response = await fetch(`/api/notes?userId=${userId}`);
+      // keep the old list instead of overwriting it with an error
+      if (!response.ok) {
+        setErrorMessage("Could not load your notes. Try refreshing the page.");
+        return;
+      }
+      const data = await response.json();
+      // the route returns an error object on failure, so make sure this is a list
+      if (!Array.isArray(data)) {
+        setErrorMessage("Could not load your notes. Try refreshing the page.");
+        return;
+      }
+      setErrorMessage(null);
+      setNotes(data);
+    } catch {
+      // fetch only throws when the request never reached the server
+      setErrorMessage("Could not reach the server. Check your connection.");
+    }
   }
 
   // helper for adding openTabs
@@ -85,15 +102,8 @@ export default function NotesContainer() {
 
   // initial render fetch via invoking fetchNotes
   useEffect(() => {
-    async function loadNotes() {
-      const userId = localStorage.getItem("anonymousUserId");
-      if (!userId) return;
-      const response = await fetch(`/api/notes?userId=${userId}`);
-      if (!response.ok) return;
-      const data = await response.json();
-      // the route returns an error object on failure, so make sure this is a list
-      if (!Array.isArray(data)) return;
-      setNotes(data);
+    function loadNotes() {
+      fetchNotes();
     }
     loadNotes();
   }, []);
@@ -147,6 +157,19 @@ export default function NotesContainer() {
               openTab(note);
             }}
           />
+
+          {/* error strip -- sits between the toolbar and the editor */}
+          {errorMessage && (
+            <div className="px-4 py-2 border-b border-border bg-surface flex items-center justify-between gap-4">
+              <span className="text-xs text-foreground">{errorMessage}</span>
+              <button
+                onClick={() => setErrorMessage(null)}
+                className="text-xs text-muted hover:text-foreground px-1"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
 
           {/* Editor -- takes bottom portion */}
           <Editor selectedNote={selectedNote} onNoteSavedAction={fetchNotes} />
