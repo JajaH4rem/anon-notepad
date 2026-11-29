@@ -124,6 +124,7 @@ export default function NotesContainer() {
         {/* Sidebar -- takes left side of container */}
         <Sidebar
           notes={notes}
+          hasError={errorMessage !== null}
           onSelectedAction={(note: Note) => {
             setSelectedNote(note);
             openTab(note);

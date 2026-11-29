@@ -8,12 +8,14 @@ import FolderIcon from "./icons/FolderIcon";
 // id, title, and content
 export default function Sidebar({
   notes,
+  hasError,
   selectedNoteId,
   onSelectedAction,
   onNoteDeletedAction,
   onNoteRenamedAction,
 }: {
   notes: Note[];
+  hasError: boolean;
   selectedNoteId?: string | null;
   onSelectedAction: (note: Note) => void;
   onNoteDeletedAction: (deletedId: string) => void;
@@ -92,7 +94,7 @@ export default function Sidebar({
         />
       )}
       <div className="ml-3 border-l border-subtle">
-        {notes.length === 0 && (
+        {notes.length === 0 && !hasError && (
           <p className="px-2 py-1 text-sm text-subtle">No notes yet</p>
         )}
         {notes.map((note) => (
