@@ -20,13 +20,20 @@ export async function PATCH(
     );
   }
 
+  // a rename sends the title only. content is notNull with no default, so
+  // passing undefined here would try to set it to default and fail
+  const fieldsToUpdate =
+    content === undefined
+      ? { title: title, updatedAt: new Date() }
+      : { title: title, content: content, updatedAt: new Date() };
+
   // UPDATE notes
   // SET title = 'title', content = 'content', updated_at = now()
   // WHERE id = 'id'
   // RETURNING *;
   const result = await db
     .update(notesTable)
-    .set({ title: title, content: content, updatedAt: new Date() })
+    .set(fieldsToUpdate)
     .where(eq(notesTable.id, id))
     .returning();
 
