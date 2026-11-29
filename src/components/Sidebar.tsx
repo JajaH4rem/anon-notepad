@@ -67,6 +67,9 @@ export default function Sidebar({
         />
       )}
       <div className="ml-3 border-l border-subtle">
+        {notes.length === 0 && (
+          <p className="px-2 py-1 text-sm text-subtle">No notes yet</p>
+        )}
         {notes.map((note) => (
           <div
             key={note.id}
