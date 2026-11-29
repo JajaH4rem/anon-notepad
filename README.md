@@ -14,6 +14,7 @@ Built as a learning project to practice full-stack web development. Contribution
 - **Hosting:** Vercel
 
 ## Architecture
+
 See [docs/architecture.md](docs/architecture.md) for
 
 - Component state ownership

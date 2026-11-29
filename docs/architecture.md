@@ -2,15 +2,15 @@
 
 ## State Ownership
 
-| State          | Owner          | Type              | Description                       |
-| -------------- | -------------- | ----------------- | --------------------------------- |
-| `notes`        | NotesContainer | `Note[]`          | Full list of user's notes         |
-| `selectedNote` | NotesContainer | `Note \| null`          | Currently open note                   |
-| `openNoteId`   | Sidebar        | `string \| null`        | Which note's options dropdown is open |
-| `modal`        | Sidebar        | `{ type, noteId } \| null` | Active modal type and target note  |
-| `renameValue`  | Sidebar        | `string`          | Current value of the rename input |
-| `title`        | Editor         | `string`          | Local editable title              |
-| `content`      | Editor         | `string`          | Local editable content            |
+| State          | Owner          | Type                       | Description                           |
+| -------------- | -------------- | -------------------------- | ------------------------------------- |
+| `notes`        | NotesContainer | `Note[]`                   | Full list of user's notes             |
+| `selectedNote` | NotesContainer | `Note \| null`             | Currently open note                   |
+| `openNoteId`   | Sidebar        | `string \| null`           | Which note's options dropdown is open |
+| `modal`        | Sidebar        | `{ type, noteId } \| null` | Active modal type and target note     |
+| `renameValue`  | Sidebar        | `string`                   | Current value of the rename input     |
+| `title`        | Editor         | `string`                   | Local editable title                  |
+| `content`      | Editor         | `string`                   | Local editable content                |
 
 ## Prop Flow
 
