@@ -1,0 +1,8 @@
+# npm owns the lockfile format, prettifying it churns on every install
+package-lock.json
+
+# written by next dev on every run, it would drift back out of format
+AGENTS.md
+
+.next
+node_modules
