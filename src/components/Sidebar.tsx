@@ -13,6 +13,7 @@ export default function Sidebar({
   onSelectedAction,
   onNoteDeletedAction,
   onNoteRenamedAction,
+  onErrorAction,
 }: {
   notes: Note[];
   hasError: boolean;
@@ -20,6 +21,7 @@ export default function Sidebar({
   onSelectedAction: (note: Note) => void;
   onNoteDeletedAction: (deletedId: string) => void;
   onNoteRenamedAction: (renamedId: string, renamedTitle: string) => void;
+  onErrorAction: (message: string) => void;
 }) {
   const [renameValue, setRenameValue] = useState<string>("");
   const [openNoteId, setOpenNoteId] = useState<string | null>(null);
@@ -48,11 +50,13 @@ export default function Sidebar({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [modal]);
 
+  // returns false when the server refused, so onConfirm can leave the note alone
   async function onDelete(id: string) {
-    await fetch(`/api/notes/${id}`, {
+    const response = await fetch(`/api/notes/${id}`, {
       method: "DELETE",
     });
     setOpenNoteId(null);
+    return response.ok;
   }
 
   // rename only changes the title. sending content here would overwrite
@@ -69,7 +73,12 @@ export default function Sidebar({
   async function onConfirm() {
     if (!modal) return;
     if (modal.type === "delete") {
-      await onDelete(modal.noteId);
+      const deleted = await onDelete(modal.noteId);
+      if (!deleted) {
+        setModal(null);
+        onErrorAction("Could not delete the note. Try again.");
+        return;
+      }
       onNoteDeletedAction(modal.noteId);
     }
     if (modal.type === "rename") {
