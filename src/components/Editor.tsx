@@ -128,7 +128,7 @@ export default function Editor({
           className="flex flex-col flex-1"
           onKeyDown={(event) => {
             // ctrl+s saves instead of opening the browser save dialog
-            if ((event.ctrlKey || event.metaKey) && event.key === "s") {
+            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
               event.preventDefault();
               saveNote();
             }
