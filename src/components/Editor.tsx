@@ -57,7 +57,7 @@ export default function Editor({
   // what the status line shows. a failed save only matters while there is
   // still something unsaved, otherwise the note did save in the end
   let saveStatus = "Saved";
-  if (isUnsaved && saveFailed && !title) {
+  if (isUnsaved && saveFailed && !title.trim()) {
     saveStatus = "Title is required";
   } else if (isUnsaved && saveFailed) {
     saveStatus = "Could not save";
@@ -69,8 +69,8 @@ export default function Editor({
   async function saveNote() {
     if (!selectedNote) return;
     if (!isUnsaved) return;
-    // the route rejects an empty title with a 400, so stop here instead
-    if (!title) {
+    // the route rejects a blank title with a 400, so stop here instead
+    if (!title.trim()) {
       setSaveFailed(true);
       return;
     }

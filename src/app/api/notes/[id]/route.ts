@@ -13,9 +13,10 @@ export async function PATCH(
   const { title, content } = body;
 
   // return when no id and title provided
-  if (!id || !title) {
+  // a title of only spaces is not a title, so trim before checking
+  if (!id || !title || !title.trim()) {
     return Response.json(
-      { message: "id and title are required " },
+      { message: "id and title are required" },
       { status: 400 }
     );
   }
