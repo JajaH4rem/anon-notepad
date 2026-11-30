@@ -25,7 +25,8 @@ export async function POST(request: Request) {
   const body = await request.json();
   const { title, content, userId } = body;
 
-  if (!title || !userId) {
+  // a title of only spaces is not a title, so trim before checking
+  if (!title || !title.trim() || !userId) {
     return Response.json(
       { message: "title and userId are required" },
       { status: 400 }
