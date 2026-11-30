@@ -93,7 +93,8 @@ export default function Sidebar({
       onNoteDeletedAction(modal.noteId);
     }
     if (modal.type === "rename") {
-      if (!renameValue) return;
+      // a title of only spaces renders as nothing, so treat it as no title
+      if (!renameValue.trim()) return;
       const renamed = await onRename(modal.noteId);
       if (!renamed) {
         setModal(null);
