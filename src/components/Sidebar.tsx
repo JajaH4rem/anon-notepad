@@ -62,13 +62,14 @@ export default function Sidebar({
   // rename only changes the title. sending content here would overwrite
   // whatever is being typed in the Editor with an older copy
   async function onRename(id: string) {
-    await fetch(`/api/notes/${id}`, {
+    const response = await fetch(`/api/notes/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         title: renameValue,
       }),
     });
+    return response.ok;
   }
   async function onConfirm() {
     if (!modal) return;
@@ -83,7 +84,12 @@ export default function Sidebar({
     }
     if (modal.type === "rename") {
       if (!renameValue) return;
-      await onRename(modal.noteId);
+      const renamed = await onRename(modal.noteId);
+      if (!renamed) {
+        setModal(null);
+        onErrorAction("Could not rename the note. Try again.");
+        return;
+      }
       onNoteRenamedAction(modal.noteId, renameValue);
     }
     setOpenNoteId(null);
