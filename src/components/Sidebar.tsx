@@ -52,24 +52,34 @@ export default function Sidebar({
 
   // returns false when the server refused, so onConfirm can leave the note alone
   async function onDelete(id: string) {
-    const response = await fetch(`/api/notes/${id}`, {
-      method: "DELETE",
-    });
-    setOpenNoteId(null);
-    return response.ok;
+    try {
+      const response = await fetch(`/api/notes/${id}`, {
+        method: "DELETE",
+      });
+      setOpenNoteId(null);
+      return response.ok;
+    } catch {
+      // fetch only throws when the request never reached the server
+      setOpenNoteId(null);
+      return false;
+    }
   }
 
   // rename only changes the title. sending content here would overwrite
   // whatever is being typed in the Editor with an older copy
   async function onRename(id: string) {
-    const response = await fetch(`/api/notes/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: renameValue,
-      }),
-    });
-    return response.ok;
+    try {
+      const response = await fetch(`/api/notes/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: renameValue,
+        }),
+      });
+      return response.ok;
+    } catch {
+      return false;
+    }
   }
   async function onConfirm() {
     if (!modal) return;
