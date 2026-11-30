@@ -4,8 +4,10 @@ import type { Note } from "@/types";
 
 export default function Toolbar({
   onNoteCreatedAction,
+  onErrorAction,
 }: {
   onNoteCreatedAction: (note: Note) => void;
+  onErrorAction: (message: string) => void;
 }) {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -32,6 +34,8 @@ export default function Toolbar({
               const userId = localStorage.getItem("anonymousUserId");
 
               if (!userId) {
+                setIsOpen(false);
+                onErrorAction("Still setting up. Try again in a moment.");
                 return;
               }
 
@@ -48,7 +52,10 @@ export default function Toolbar({
                 });
                 setIsOpen(false);
                 // don't pass an error object up as if it were a note
-                if (!response.ok) return;
+                if (!response.ok) {
+                  onErrorAction("Could not create the note. Try again.");
+                  return;
+                }
                 const note = (await response.json()) as Note;
                 onNoteCreatedAction(note);
               })();
