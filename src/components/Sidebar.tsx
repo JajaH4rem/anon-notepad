@@ -13,6 +13,7 @@ export default function Sidebar({
   onSelectedAction,
   onNoteDeletedAction,
   onNoteRenamedAction,
+  onErrorAction,
 }: {
   notes: Note[];
   hasError: boolean;
@@ -20,6 +21,7 @@ export default function Sidebar({
   onSelectedAction: (note: Note) => void;
   onNoteDeletedAction: (deletedId: string) => void;
   onNoteRenamedAction: (renamedId: string, renamedTitle: string) => void;
+  onErrorAction: (message: string) => void;
 }) {
   const [renameValue, setRenameValue] = useState<string>("");
   const [openNoteId, setOpenNoteId] = useState<string | null>(null);
@@ -48,33 +50,56 @@ export default function Sidebar({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [modal]);
 
+  // returns false when the server refused, so onConfirm can leave the note alone
   async function onDelete(id: string) {
-    await fetch(`/api/notes/${id}`, {
-      method: "DELETE",
-    });
-    setOpenNoteId(null);
+    try {
+      const response = await fetch(`/api/notes/${id}`, {
+        method: "DELETE",
+      });
+      setOpenNoteId(null);
+      return response.ok;
+    } catch {
+      // fetch only throws when the request never reached the server
+      setOpenNoteId(null);
+      return false;
+    }
   }
 
   // rename only changes the title. sending content here would overwrite
   // whatever is being typed in the Editor with an older copy
   async function onRename(id: string) {
-    await fetch(`/api/notes/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: renameValue,
-      }),
-    });
+    try {
+      const response = await fetch(`/api/notes/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: renameValue,
+        }),
+      });
+      return response.ok;
+    } catch {
+      return false;
+    }
   }
   async function onConfirm() {
     if (!modal) return;
     if (modal.type === "delete") {
-      await onDelete(modal.noteId);
+      const deleted = await onDelete(modal.noteId);
+      if (!deleted) {
+        setModal(null);
+        onErrorAction("Could not delete the note. Try again.");
+        return;
+      }
       onNoteDeletedAction(modal.noteId);
     }
     if (modal.type === "rename") {
       if (!renameValue) return;
-      await onRename(modal.noteId);
+      const renamed = await onRename(modal.noteId);
+      if (!renamed) {
+        setModal(null);
+        onErrorAction("Could not rename the note. Try again.");
+        return;
+      }
       onNoteRenamedAction(modal.noteId, renameValue);
     }
     setOpenNoteId(null);

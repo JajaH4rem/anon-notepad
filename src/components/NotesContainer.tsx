@@ -146,6 +146,9 @@ export default function NotesContainer() {
             }
             fetchNotes();
           }}
+          onErrorAction={(message: string) => {
+            setErrorMessage(message);
+          }}
         />
 
         {/* Inner container for Toolbar and Editor -- right side -- stacks vertically */}
@@ -156,6 +159,9 @@ export default function NotesContainer() {
               fetchNotes();
               setSelectedNote(note);
               openTab(note);
+            }}
+            onErrorAction={(message: string) => {
+              setErrorMessage(message);
             }}
           />
 
